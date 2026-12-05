@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Spinner, Table } from 'react-bootstrap';
 import { toast } from 'sonner';
 import { getSession } from '../../auth/session';
@@ -45,20 +45,18 @@ const Usuarios = () => {
     void cargarUsuarios();
   }, []);
 
-  const usuariosFiltrados = useMemo(() => {
-    const termino = normalizar(busqueda.trim());
-    const usuariosVisibles = usuarios.filter((usuario) =>
-      usuario.rol !== RolUsuario.ADMIN
-      && obtenerIdUsuario(usuario) !== session?.id
-      && normalizar(usuario.user) !== normalizar(session?.user ?? ''),
-    );
-    if (!termino) return usuariosVisibles;
-
-    return usuariosVisibles.filter((usuario) =>
-      normalizar(usuario.dni).includes(termino)
-      || normalizar(usuario.user).includes(termino),
-    );
-  }, [busqueda, session?.id, session?.user, usuarios]);
+  const terminoBusqueda = normalizar(busqueda.trim());
+  const usuariosVisibles = usuarios.filter((usuario) =>
+    usuario.rol !== RolUsuario.ADMIN
+    && obtenerIdUsuario(usuario) !== session?.id
+    && normalizar(usuario.user) !== normalizar(session?.user ?? ''),
+  );
+  const usuariosFiltrados = terminoBusqueda
+    ? usuariosVisibles.filter((usuario) =>
+      normalizar(usuario.dni).includes(terminoBusqueda)
+      || normalizar(usuario.user).includes(terminoBusqueda),
+    )
+    : usuariosVisibles;
 
   return (
     <div className={styles.contenedor}>

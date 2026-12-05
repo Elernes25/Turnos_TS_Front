@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Alert, Button, Form, Spinner, Table } from 'react-bootstrap';
 import { HeartPulse } from 'react-bootstrap-icons';
@@ -54,17 +54,14 @@ const ListadoMedicosMain = () => {
     void cargarMedicos();
   }, []);
 
-  const medicosFiltrados = useMemo(() => {
-    const termino = normalizar(busqueda.trim());
-
-    if (!termino) return medicos;
-
-    return medicos.filter(
+  const terminoBusqueda = normalizar(busqueda.trim());
+  const medicosFiltrados = terminoBusqueda
+    ? medicos.filter(
       (medico) =>
-        normalizar(medico.nombre).includes(termino) ||
-        normalizar(medico.numeroMatricula).includes(termino)
-    );
-  }, [medicos, busqueda]);
+        normalizar(medico.nombre).includes(terminoBusqueda) ||
+        normalizar(medico.numeroMatricula).includes(terminoBusqueda)
+    )
+    : medicos;
 
   const confirmarEliminacion = async (): Promise<void> => {
     if (!medicoAEliminar) return;

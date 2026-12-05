@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Form } from 'react-bootstrap';
 import { PersonPlus } from 'react-bootstrap-icons';
@@ -26,15 +26,13 @@ const Paciente = () => {
     const [pacienteSeleccionado, setPacienteSeleccionado] = useState<IPaciente | null>(null);
     const [mostrarPacienteNuevo, setMostrarPacienteNuevo] = useState(false);
 
-    const resultadosBusqueda = useMemo(() => {
-        const termino = normalizar(busqueda);
-        if (!termino || !pacientesData) return [];
-
-        return pacientesData.filter((paciente) =>
-            normalizar(paciente.nombre).includes(termino)
-            || normalizar(paciente.dni).includes(termino),
+    const terminoBusqueda = normalizar(busqueda);
+    const resultadosBusqueda = !terminoBusqueda || !pacientesData
+        ? []
+        : pacientesData.filter((paciente) =>
+            normalizar(paciente.nombre).includes(terminoBusqueda)
+            || normalizar(paciente.dni).includes(terminoBusqueda),
         ).slice(0, 8);
-    }, [busqueda, pacientesData]);
 
     const errorCargaPacientes = !cargandoPacientes && pacientesData === null;
 
