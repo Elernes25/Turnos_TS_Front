@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
 import { useForm } from "react-hook-form";
@@ -79,17 +79,15 @@ const FormularioTurno = () => {
         }
     }, [pacienteIdParam, setValue]);
 
-    const resultadosPacientes = useMemo(() => {
-        const termino = normalizarTexto(busquedaPaciente);
-        if (!termino) return [];
-
-        return pacientes
+    const terminoBusqueda = normalizarTexto(busquedaPaciente);
+    const resultadosPacientes = terminoBusqueda
+        ? pacientes
             .filter((paciente) =>
-                normalizarTexto(paciente.nombre).includes(termino)
-                || normalizarTexto(paciente.dni).includes(termino),
+                normalizarTexto(paciente.nombre).includes(terminoBusqueda)
+                || normalizarTexto(paciente.dni).includes(terminoBusqueda),
             )
-            .slice(0, 8);
-    }, [busquedaPaciente, pacientes]);
+            .slice(0, 8)
+        : [];
 
     const seleccionarPaciente = (paciente: IPaciente): void => {
         setBusquedaPaciente(`${paciente.nombre} · DNI ${paciente.dni}`);
@@ -101,12 +99,12 @@ const FormularioTurno = () => {
         setValue("pacienteId", "", { shouldDirty: true, shouldValidate: true });
     };
 
-    const especialidadesDisponibles = useMemo(() => {
-        if (!medicoId) return especialidades;
-        const medico = medicos.find((item) => item.id === medicoId);
-        const idsEspecialidades = new Set(medico?.especialidad.map((item) => item.id) ?? []);
-        return especialidades.filter((item) => idsEspecialidades.has(item.id));
-    }, [especialidades, medicoId, medicos]);
+    const idsEspecialidadesMedico = new Set(
+        medicos.find((item) => item.id === medicoId)?.especialidad.map((item) => item.id) ?? [],
+    );
+    const especialidadesDisponibles = medicoId
+        ? especialidades.filter((item) => idsEspecialidadesMedico.has(item.id))
+        : especialidades;
   
     useEffect(() => {
         if (!pacienteId || !especialidadId || !medicoId || !agenda || cargandoDisponibilidad) return;

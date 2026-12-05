@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Alert, Badge, Button, Form, Modal, Spinner, Table } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
@@ -19,24 +19,21 @@ const ListadoTurnos = () => {
   const [turnoACancelar, setTurnoACancelar] = useState<ITurno | null>(null);
   const [turnoEnProceso, setTurnoEnProceso] = useState<string | null>(null);
 
-  const turnosFiltrados = useMemo(() => {
-    const hoy = inicioDelDia(new Date()).getTime();
+  const hoy = inicioDelDia(new Date()).getTime();
+  const turnosFiltrados = [...(turnos ?? [])]
+    .filter((turno) => {
+      const fechaTurno = new Date(turno.fechaTurno);
+      if (Number.isNaN(fechaTurno.getTime())) return false;
 
-    return [...(turnos ?? [])]
-      .filter((turno) => {
-        const fechaTurno = new Date(turno.fechaTurno);
-        if (Number.isNaN(fechaTurno.getTime())) return false;
-
-        const diaTurno = inicioDelDia(fechaTurno).getTime();
-        if (filtroFecha === 'pasados') return diaTurno < hoy;
-        if (filtroFecha === 'futuros') return diaTurno > hoy;
-        return diaTurno === hoy;
-      })
-      .sort((a, b) => {
-        const diferencia = new Date(a.fechaTurno).getTime() - new Date(b.fechaTurno).getTime();
-        return filtroFecha === 'pasados' ? -diferencia : diferencia;
-      });
-  }, [turnos, filtroFecha]);
+      const diaTurno = inicioDelDia(fechaTurno).getTime();
+      if (filtroFecha === 'pasados') return diaTurno < hoy;
+      if (filtroFecha === 'futuros') return diaTurno > hoy;
+      return diaTurno === hoy;
+    })
+    .sort((a, b) => {
+      const diferencia = new Date(a.fechaTurno).getTime() - new Date(b.fechaTurno).getTime();
+      return filtroFecha === 'pasados' ? -diferencia : diferencia;
+    });
 
   const handleCambioFiltro = (evento: ChangeEvent<HTMLSelectElement>): void => {
     setFiltroFecha(evento.target.value as FiltroFecha);

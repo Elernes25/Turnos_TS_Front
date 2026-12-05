@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {Container, Spinner, Table } from 'react-bootstrap';
 import { useFetch } from '../../hooks/useFetch';
@@ -13,15 +13,14 @@ const ListadoMedicos = () => {
   const navigate = useNavigate();
   const { data: medicos, isLoading } = useFetch<IMedico[]>('/medicos');
   const [busqueda, setBusqueda] = useState('');
-  const medicosFiltrados = useMemo(() => {
-    const termino = normalizar(busqueda.trim());
-    if (!termino) return medicos ?? [];
-
-    return (medicos ?? []).filter((medico) =>
-      normalizar(medico.nombre).includes(termino)
-      || medico.especialidad.some((especialidad) => normalizar(especialidad.nombre).includes(termino))
-    );
-  }, [busqueda, medicos]);
+  const terminoBusqueda = normalizar(busqueda.trim());
+  const medicosDisponibles = medicos ?? [];
+  const medicosFiltrados = terminoBusqueda
+    ? medicosDisponibles.filter((medico) =>
+      normalizar(medico.nombre).includes(terminoBusqueda)
+      || medico.especialidad.some((especialidad) => normalizar(especialidad.nombre).includes(terminoBusqueda))
+    )
+    : medicosDisponibles;
 
   return (
     <Container>

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Alert, Button, Form } from 'react-bootstrap';
@@ -66,17 +66,15 @@ const EditarPaciente = () => {
         },
     });
 
-    const resultados = useMemo(() => {
-        const termino = normalizar(busqueda);
-        if (!termino || !pacientesData) return [];
-
-        return pacientesData
+    const terminoBusqueda = normalizar(busqueda);
+    const resultados = !terminoBusqueda || !pacientesData
+        ? []
+        : pacientesData
             .filter((paciente) =>
-                normalizar(paciente.nombre).includes(termino)
-                || normalizar(paciente.dni).includes(termino),
+                normalizar(paciente.nombre).includes(terminoBusqueda)
+                || normalizar(paciente.dni).includes(terminoBusqueda),
             )
             .slice(0, 8);
-    }, [busqueda, pacientesData]);
 
     const obtenerReferenciaObraSocial = (paciente: IPaciente): string => {
         const obraSocial = paciente.obraSocial as IPaciente['obraSocial'] & {

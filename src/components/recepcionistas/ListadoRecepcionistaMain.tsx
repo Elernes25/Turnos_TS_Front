@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Form, Spinner, Table } from 'react-bootstrap';
 import { PersonPlus } from 'react-bootstrap-icons';
@@ -44,16 +44,14 @@ const ListadoRecepcionistaMain = () => {
     setErrorCarga(null);
   }, [cargando, data]);
 
-  const recepcionistasFiltrados = useMemo(() => {
-    const termino = normalizar(busqueda.trim());
-    if (!termino) return recepcionistas;
-
-    return recepcionistas.filter((recepcionista) =>
-      normalizar(recepcionista.nombre).includes(termino)
-      || normalizar(recepcionista.dni).includes(termino)
-      || normalizar(formatearTelefono(recepcionista.telefono)).includes(termino),
-    );
-  }, [recepcionistas, busqueda]);
+  const terminoBusqueda = normalizar(busqueda.trim());
+  const recepcionistasFiltrados = terminoBusqueda
+    ? recepcionistas.filter((recepcionista) =>
+      normalizar(recepcionista.nombre).includes(terminoBusqueda)
+      || normalizar(recepcionista.dni).includes(terminoBusqueda)
+      || normalizar(formatearTelefono(recepcionista.telefono)).includes(terminoBusqueda),
+    )
+    : recepcionistas;
 
   if (cargando) {
     return (

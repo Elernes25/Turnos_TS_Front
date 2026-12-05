@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -86,12 +86,12 @@ const FormularioTurnoIngreso = ({
         return () => window.clearInterval(intervalo);
     }, []);
 
-    const especialidadesDisponibles = useMemo(() => {
-        if (!medicoId) return especialidades;
-        const medico = medicos.find((item) => item.id === medicoId);
-        const idsEspecialidades = new Set(medico?.especialidad.map((item) => item.id) ?? []);
-        return especialidades.filter((item) => idsEspecialidades.has(item.id));
-    }, [especialidades, medicoId, medicos]);
+    const idsEspecialidadesMedico = new Set(
+        medicos.find((item) => item.id === medicoId)?.especialidad.map((item) => item.id) ?? [],
+    );
+    const especialidadesDisponibles = medicoId
+        ? especialidades.filter((item) => idsEspecialidadesMedico.has(item.id))
+        : especialidades;
 
     useEffect(() => {
         if (!especialidadId || !medicoId || !agenda || cargandoDisponibilidad) return;

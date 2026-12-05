@@ -1,5 +1,5 @@
 import { Alert, Button, Card, Col, Form, Row, Spinner } from "react-bootstrap";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { IAgenda } from "../../../types/Agenda.types";
 import { obtenerHorarios, obtenerClaveFecha} from "../../utils/agendaUtils";
 import type { TurnoOcupado, HorarioDisponible} from "../../../types/Agenda.types";
@@ -69,42 +69,29 @@ interface CalendarioTurnosProps {
         };
     }, [intentosCargaFeriados, mesVisible]);
 
-    const diasDelCalendario = useMemo(() => {
-        const primerDia = new Date(
-            mesVisible.getFullYear(),
-            mesVisible.getMonth(),
-            1,
-        );
+    const primerDia = new Date(
+        mesVisible.getFullYear(),
+        mesVisible.getMonth(),
+        1,
+    );
+    const desplazamiento = primerDia.getDay();
+    const inicio = new Date(primerDia);
+    inicio.setDate(primerDia.getDate() - desplazamiento);
+    const diasDelCalendario = Array.from({ length: 42 }, (_, indice) => {
+        const dia = new Date(inicio);
+        dia.setDate(inicio.getDate() + indice);
+        return dia;
+    });
 
-        const desplazamiento = primerDia.getDay();
-        const inicio = new Date(primerDia);
-        inicio.setDate(primerDia.getDate() - desplazamiento);
-        return Array.from({ length: 42 }, (_, indice) => {
-            const dia = new Date(inicio);
-            dia.setDate(inicio.getDate() + indice);
-            return dia;
-        });
-    }, [mesVisible]);
-
-
-    const horariosFechaSeleccionada = useMemo(() => {
-        if (!agenda || !fechaSeleccionada) return [];
-
-        const [anio, mes, dia] =
-            fechaSeleccionada.split("-").map(Number);
-
-        return obtenerHorarios(
+    const [anio, mes, dia] = fechaSeleccionada.split("-").map(Number);
+    const horariosFechaSeleccionada = agenda && fechaSeleccionada
+        ? obtenerHorarios(
             new Date(anio, mes - 1, dia),
             agenda,
             turnosOcupados,
             ahora,
-        );
-    }, [
-        agenda,
-        ahora,
-        fechaSeleccionada,
-        turnosOcupados,
-    ]);
+        )
+        : [];
 
     const nombreDia = [ "Do","Lu", "Ma", "Mi","Ju","Vi", "Sá", ];
    
